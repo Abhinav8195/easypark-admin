@@ -1265,6 +1265,46 @@
             opacity: 1;
             transform: translateY(0);
         }
+        /* Base badge style */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: #1a1a1a;  /* dark pill background like your UI */
+  color: #ffffff;       /* white text */
+  box-shadow: inset 0 0 8px rgba(255,255,255,0.05),
+              0 2px 6px rgba(0,0,0,0.6);
+}
+
+/* Status dot */
+.status-badge .status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Completed */
+.status-badge.completed .status-dot {
+  background: #D1D0D0;   /* green dot */
+  box-shadow: 0 0 10px #D1D0D0;
+}
+
+/* Pending */
+.status-badge.pending .status-dot {
+  background: #facc15;   /* yellow dot */
+  box-shadow: 0 0 10px #facc15;
+}
+
+/* Shipped */
+.status-badge.shipped .status-dot {
+  background: #3b82f6;   /* blue dot */
+  box-shadow: 0 0 10px #3b82f6;
+}
+
         
         .slide-in {
             opacity: 0;

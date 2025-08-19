@@ -48,6 +48,12 @@ const Dashboard = () => {
   const [stickerFilter, setStickerFilter] = useState("");
   const [qrData, setQrData] = useState(null);
 
+  // Debug log
+  useEffect(() => {
+    if (qrData) {
+      console.log("Generated QR Data:", qrData);
+    }
+  }, [qrData]);
 
   // 🔎 Filtering
   useEffect(() => {
@@ -105,7 +111,8 @@ const Dashboard = () => {
 
   // ✅ Generate QR
   const generateQR = async (orderId) => {
-    const url = `https://easypark-three.vercel.app/orderId?${orderId}`;
+    const url = `https://easypark-three.vercel.app/order?orderId=${orderId}`;
+
     try {
       const qr = await QRCode.toDataURL(url, { width: 280 });
       setQrData({ orderId, url, qr });
@@ -160,31 +167,46 @@ const Dashboard = () => {
       {/* Main Content */}
       <div className="pt-32 pb-20 min-h-screen max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-16 animate-fadeInUp">
+        <div
+          className="text-center mb-16"
+          style={{
+            animation: "fadeInUp 0.8s ease-out forwards",
+          }}
+        >
           <h1 className="text-5xl lg:text-6xl font-bold text-white mb-6">
             Admin Dashboard
           </h1>
           <p className="text-xl" style={{ color: "var(--medium-gray)" }}>
             Manage EasyPark orders and generate QR codes with advanced controls
           </p>
+
+          <style>
+            {`
+              @keyframes fadeInUp {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+              }
+            `}
+          </style>
         </div>
 
-        {/* Search & Filters */}
-        <div className="search-container mb-10 animate-fadeInUp">
+        {/* Search and Filter */}
+        <div
+          className="search-container"
+          style={{ animation: "fadeInUp 0.8s ease-out forwards" }}
+        >
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1">
               <input
                 type="text"
                 className="search-input"
                 placeholder="Search by Order ID, Name, Email, or Phone..."
-                value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <div className="flex gap-4">
               <select
                 className="search-input"
-                value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
                 <option value="">All Status</option>
@@ -194,7 +216,6 @@ const Dashboard = () => {
               </select>
               <select
                 className="search-input"
-                value={stickerFilter}
                 onChange={(e) => setStickerFilter(e.target.value)}
               >
                 <option value="">All Stickers</option>
@@ -209,11 +230,8 @@ const Dashboard = () => {
         {/* Orders List */}
         <div className="space-y-10">
           {filteredOrders.map((order) => (
-            <div
-              key={order.orderId}
-              className="p-6 rounded-2xl admin-card "
-            >
-              <div className="flex  flex-col xl:flex-row justify-between items-start xl:items-center mb-6">
+            <div key={order.orderId} className="p-6 rounded-2xl admin-card">
+              <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-6">
                 <div>
                   <h3 className="text-2xl font-bold text-white mb-3">
                     Order #{order.orderId}
@@ -221,7 +239,6 @@ const Dashboard = () => {
                   <div className="flex items-center gap-4 flex-wrap">
                     <span className={`status-badge ${order.status}`}>
                       <div className="status-dot"></div>
-                      
                       {order.status.charAt(0).toUpperCase() +
                         order.status.slice(1)}
                     </span>
@@ -295,10 +312,10 @@ const Dashboard = () => {
                 </div>
               </div>
 
-              <div className="mt-8 p-6 rounded-2xl info-item ">
+              <div className="mt-8 p-6 rounded-2xl info-item">
                 <div className="info-label mb-3">Generated URL</div>
                 <div className="info-value font-mono text-sm break-all">
-                  https://easypark-three.vercel.app/orderId?{order.orderId}
+                  https://easypark-three.vercel.app/order?orderId={order.orderId}
                 </div>
               </div>
             </div>
@@ -307,32 +324,45 @@ const Dashboard = () => {
       </div>
 
       {/* QR Modal */}
-      {qrData && (
-        <div className="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="modal-content bg-gray-900 p-8 rounded-xl">
-            <h3 className="text-3xl font-bold text-white mb-8">
-              Generated QR Code
-            </h3>
-            <div className="qr-container flex justify-center mb-6">
-              <img src={qrData.qr} alt="QR Code" className="w-64 h-64" />
-            </div>
-            <p
-              className="text-sm mb-6 text-center break-all"
-              style={{ color: "var(--medium-gray)" }}
-            >
-              {qrData.url}
-            </p>
-            <div className="flex gap-6 justify-center">
-              <button className="btn-action btn-qr" onClick={downloadQR}>
-                Download QR
-              </button>
-              <button className="btn-glow" onClick={() => setQrData(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+{qrData && (
+  <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-70">
+    <div className="relative bg-[#000000] p-8 rounded-xl shadow-2xl max-w-md w-full mx-4 animate-fadeIn border border-[#5C4E4E]">
+      <h3 className="text-2xl font-bold text-[#D1D0D0] mb-6 text-center">
+        Generated QR Code
+      </h3>
+
+      <div className="flex justify-center mb-6">
+        <img
+          src={qrData.qr}
+          alt="QR Code"
+          className="w-56 h-56 object-contain border border-[#988686] rounded-lg"
+        />
+      </div>
+
+      <p className="text-sm mb-6 text-center break-all text-[#988686]">
+        {qrData.url}
+      </p>
+
+      <div className="flex gap-4 justify-center">
+        <button
+          className="px-4 py-2 bg-[#5C4E4E] hover:bg-[#988686] text-[#D1D0D0] rounded-lg transition"
+          onClick={downloadQR}
+        >
+          Download QR
+        </button>
+        <button
+          className="px-4 py-2 bg-[#988686] hover:bg-[#5C4E4E] text-[#D1D0D0] rounded-lg transition"
+          onClick={() => setQrData(null)}
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+
+
     </div>
   );
 };
